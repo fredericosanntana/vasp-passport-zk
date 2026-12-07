@@ -1,0 +1,40 @@
+ℹ Caatinga Doctor
+
+ℹ ✓ Node.js 22.23.5
+ℹ ✓ Stellar CLI 28.0.0
+ℹ ✓ @stellar/stellar-sdk 17.5.0 (1 warning)
+ℹ   ! STELLAR_SDK_UNTESTED_VERSION: @stellar/stellar-sdk 17.5.0 is newer than the last-tested 16.0.1; binding output may differ.
+ℹ ✓ rustc 1.97.0 (2d8144b78 2026-07-07)
+ℹ ✓ wasm32v1-none target installed
+ℹ ✓ Project dependencies installed
+ℹ ✓ caatinga.config.ts found
+ℹ ✓ caatinga.artifacts.json found
+ℹ ✓ network testnet found
+ℹ ✓ source identity (skipped — no --source provided)
+
+ℹ Network: testnet (flag)
+
+ℹ Deploy coverage (testnet):
+ℹ ✗ verifier
+ℹ   Run: npx ctg deploy verifier --network testnet --source <identity>
+ℹ ✗ travel_gate
+ℹ   Run: npx ctg deploy travel_gate --network testnet --source <identity>
+
+ℹ Advisory: not all configured contracts are deployed on testnet (verifier, travel_gate).
+
+ℹ Version matrix (minimum):
+ℹ   Stellar CLI: >= 23 (28 recommended)
+ℹ   @stellar/stellar-sdk: >= 13
+ℹ   soroban-sdk (from contract Cargo.toml):
+ℹ     verifier: 27.0.6
+ℹ     travel_gate: 27.0.6
+
+ℹ ZK circuits:
+ℹ   main
+ℹ   Protocol required for verification: >= 27
+ℹ   testnet: protocol unknown (fetch failed)
+ℹ   mainnet: protocol unknown (fetch failed)
+
+ℹ Status: ready
+ℹ Production checklist: docs/production-readiness.md
+ℹ Known networks: testnet, mainnet

@@ -1,0 +1,19 @@
+{
+  "name": "vasp-passport-zk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "zk:build": "ctg zk build main",
+    "zk:prove": "ctg zk prove main",
+    "build": "ctg build verifier",
+    "deploy": "ctg deploy verifier --source ${CAATINGA_SOURCE:-alice}",
+    "doctor": "ctg doctor",
+    "test": "cargo test --manifest-path contracts/verifier/Cargo.toml"
+  },
+  "devDependencies": {
+    "@caatinga/cli": "^3.14.1",
+    "@caatinga/core": "^3.14.1",
+    "@caatinga/zk": "^3.14.1"
+  }
+}

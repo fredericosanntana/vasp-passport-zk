@@ -1,0 +1,10 @@
+{
+  "project": "vasp-passport-zk",
+  "networks": {
+    "testnet": {
+      "contracts": {},
+      "dependencyGraph": {}
+    }
+  },
+  "version": 2
+}
