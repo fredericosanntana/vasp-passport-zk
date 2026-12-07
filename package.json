@@ -4,16 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "zk:build": "ctg zk build main",
+    "zk:build": "ctg zk build main --embed-vk",
     "zk:prove": "ctg zk prove main",
-    "build": "ctg build verifier",
-    "deploy": "ctg deploy verifier --source ${CAATINGA_SOURCE:-alice}",
-    "doctor": "ctg doctor",
-    "test": "cargo test --manifest-path contracts/verifier/Cargo.toml"
+    "build": "ctg build",
+    "deploy": "ctg deploy --network testnet --source ${CAATINGA_SOURCE:-alice}",
+    "doctor": "ctg doctor --network testnet",
+    "fixtures": "bash scripts/refresh-fixtures.sh",
+    "demo": "bash scripts/demo.sh",
+    "test": "cargo test --manifest-path contracts/verifier/Cargo.toml && cargo test --manifest-path contracts/travel_gate/Cargo.toml"
   },
   "devDependencies": {
     "@caatinga/cli": "^3.14.1",
     "@caatinga/core": "^3.14.1",
     "@caatinga/zk": "^3.14.1"
-  }
+  },
+  "description": "Private VASP Passport: zero-knowledge Travel Rule clearance on Stellar Soroban",
+  "license": "GPL-3.0-only"
 }
