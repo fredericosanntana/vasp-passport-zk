@@ -59,7 +59,7 @@ must_fail node scripts/clear.mjs --source "$SOURCE" --network "$NETWORK"
 
 step "What the chain now knows about the intent: no VASP, no amount"
 INTENT="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("demo/call.json","utf8")).intent_hash)')"
-npx ctg read travel_gate.clearance --network "$NETWORK" --source "$SOURCE" --no-resolve-aliases --intent_hash "$INTENT"
+npx ctg read travel_gate.clearance --network "$NETWORK" --source "$SOURCE" --no-resolve-aliases -- --intent_hash "$INTENT"
 
 step "A VASP whose licence lapsed cannot even produce a proof"
 cp circuits/input.json /tmp/vasp-passport-input.json

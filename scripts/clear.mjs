@@ -53,6 +53,9 @@ const args = [
   values.source,
   // Both values are JSON, never an identity alias.
   "--no-resolve-aliases",
+  // Commander (ctg) would parse --proof/--claim as its own options; "--"
+  // forwards them to the contract method instead.
+  "--",
   "--proof",
   JSON.stringify(call.proof),
   "--claim",

@@ -1,0 +1,16 @@
+ℹ Network: testnet (flag)
+✔ Deploy complete
+
+ℹ [deployed] verifier
+ℹ   Contract ID: CD5LPD3QPK7FYXTVJ5YWD6O4JVDT5EGI7KSPKKCWUPAM3FBLZREYRGZW
+ℹ [deployed] travel_gate
+ℹ   Contract ID: CBSCMYIUEU4L7SESPQKBCKXFWYAQUIQBUKESRXEYBP6OM2HTULHW3PXQ
+ℹ Artifacts updated: caatinga.artifacts.json
+⚠ Deploy succeeded, but post-deploy wiring failed.
+⚠   Method arg "root" looks like a CLI identity alias but could not be resolved to an Address. (CAATINGA_ADDRESS_ALIAS_UNRESOLVED)
+⚠   Hint: expected Address (G...), got identity alias "48746382033873594955800062559342038478258423493861021873226324780158120925345". If the value is a plain String arg, escape it with a leading backslash ("\48746382033873594955800062559342038478258423493861021873226324780158120925345") or pass --no-resolve-aliases. Otherwise use ${source.address} or pass the resolved G... address.
+
+ℹ Recover with:
+ℹ   npx ctg wire --network testnet --source vasp-demo
+
+ℹ Bindings skipped (no frontend configured).

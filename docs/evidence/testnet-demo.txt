@@ -1,0 +1,151 @@
+
+== What is deployed
+✔ Project: vasp-passport-zk
+
+ℹ Network: testnet (flag)
+ℹ CONTRACT     CONTRACT ID  WASM HASH  DEPLOYED  BINDINGS  DEPS
+ℹ ───────────  ───────────  ─────────  ────────  ────────  ────────
+ℹ verifier     CD5LP…RGZW   5694d454   ✓         unknown   —
+ℹ travel_gate  CBSCM…3PXQ   d24b64d9   ✓         unknown   verifier
+⚠ Bindings unknown for verifier (frontend bindings are not configured)
+⚠   Add a frontend section to caatinga.config.ts:
+⚠ 
+⚠     frontend: {
+⚠       bindingsOutput: "./src/contracts/generated"
+⚠     }
+⚠ 
+⚠   Bindings are written to that directory, one subdirectory per contract.
+⚠ Bindings unknown for travel_gate (frontend bindings are not configured)
+⚠   Add a frontend section to caatinga.config.ts:
+⚠ 
+⚠     frontend: {
+⚠       bindingsOutput: "./src/contracts/generated"
+⚠     }
+⚠ 
+⚠   Bindings are written to that directory, one subdirectory per contract.
+
+ℹ ZK circuits:
+ℹ   main: up to date
+ℹ     ceremony: dev single-party
+
+== Smoke: gate is wired to the verifier and accepts the registry root
+ℹ Network: testnet (flag)
+✔ travel_gate.threshold
+✔ travel_gate.is_root_accepted
+✔ travel_gate.verifier
+✔ verifier.admin
+✔ Smoke passed (4 reads)
+
+== Verification budget for 7 public signals
+ℹ Estimates for verifying circuit "main" with 7 public signal(s):
+ℹ   CPU:     65,420,000 / 400,000,000 insn (16.4%)
+ℹ   Memory:  294 KB / 40960 KB (0.7%)
+ℹ Verifier contract: verifier
+⚠ Estimates are fitted to testnet simulations of the Caatinga verifier and depend only on the public-signal count. Simulate the real call with `stellar contract invoke --send=no` (or scripts/zk-verify-benchmark.mjs) for exact numbers.
+
+== VASP #2 builds a private witness for a 2,500.00 transfer (threshold 1,000.00)
+registry root   48746382033873594955800062559342038478258423493861021873226324780158120925345
+proving as      leaf #2 (identity stays private)
+intent hash     251043904400536246827560261518534557905749439290886363016088890843329556766
+tier            AT/ABOVE threshold 100000
+wrote           circuits/input.json, demo/claim.json
+
+== Prove
+ℹ Using cached snarkjs v0.7.5
+✔ Generated proof for circuit "main"
+ℹ Proof written to: .artifacts/zk/main/proof.json
+wrote demo/call.json
+
+== 1/6 Verifier alone: valid proof accepted on-chain (ctg zk invoke)
+ℹ Network: testnet (flag)
+✔ Proof verified for circuit "main"
+
+ℹ Verifier: verifier
+ℹ Contract ID: CD5LPD3QPK7FYXTVJ5YWD6O4JVDT5EGI7KSPKKCWUPAM3FBLZREYRGZW
+ℹ Public signals: 48746382033873594955800062559342038478258423493861021873226324780158120925345, 34618566931366915844995975730434175822770375584694505736813606320017348063925, 26633397638426564550045225308327309976151750270776469162535374066599114086526, 1, 100000, 251043904400536246827560261518534557905749439290886363016088890843329556766, 1796692760
+  -> accepted (expected)
+
+== 2/6 Gate: wrong tier claimed for the same proof
+ℹ Network: testnet (flag)
+
+──────────────────────────────────────────────────
+  ✖ Error
+──────────────────────────────────────────────────
+  Command failed: stellar contract invoke --id CBSCMYIUEU4L7SESPQKBCKXFWYAQUIQBUKESRXEYBP6OM2HTULHW3PXQ --source-account vasp-demo --network testnet -- clear_transfer --proof {"a":"09add1c8b40816b50c17d080532ebfef5c7d55a3f549102cf62547800df39d1e81274b1a06223acb7abe725506bb35441918d43a106b508f6f530cfb9cbe371747107f621889f05105b5657cb810bff1d77e0d3e4fcca74d76e088bc232f6850","b":"0dfb04d6506f26fe1d47f10abf4c3d1e210435f2ed0f37f53d89baf380a61538b69b20600c024c45eefbe4286a675d0d166d8808775c208dcaadcefe7c071f4401252e09b8ef337d72d0ecaffed5e4ed7508796894f6581aafda94d16c06b75c00d5482e34b09ba797f00941842a4df1183b0377d0f831b4ee9f53c4f7e2792b90e7af7563d1d29056b2e7812358c27a0dc68c3c9b160ae90e3659f9e9e961a4ba6de58db5fd75fbaf81615e39dff7d458c7b8024e44651d7c9483eb8a554cdf","c":"19b6ed5d4688ffb111d855f3a030d2e2f524c561730eba8ad9a4c5ee088ad0da30b7f7cb676d17d549152a0a9cdeaf180fd39b660f31d974a3f45181cd349b0113483a0dbea9fce57c9b5ff61c6b7900d5e766aeac93a6c559535db20d55266d"} --claim {"root":"48746382033873594955800062559342038478258423493861021873226324780158120925345","nullifier":"34618566931366915844995975730434175822770375584694505736813606320017348063925","amount_commitment":"26633397638426564550045225308327309976151750270776469162535374066599114086526","tier":0,"intent_hash":"251043904400536246827560261518534557905749439290886363016088890843329556766","as_of":1796692760}
+
+  Code: CAATINGA_INVOKE_FAILED
+
+  Hint: ❌ error: transaction simulation failed: HostError: Error(Contract, #7)
+──────────────────────────────────────────────────
+
+  -> rejected (expected)
+
+== 3/6 Gate: proof reused for a different transfer intent
+ℹ Network: testnet (flag)
+
+──────────────────────────────────────────────────
+  ✖ Error
+──────────────────────────────────────────────────
+  Command failed: stellar contract invoke --id CBSCMYIUEU4L7SESPQKBCKXFWYAQUIQBUKESRXEYBP6OM2HTULHW3PXQ --source-account vasp-demo --network testnet -- clear_transfer --proof {"a":"09add1c8b40816b50c17d080532ebfef5c7d55a3f549102cf62547800df39d1e81274b1a06223acb7abe725506bb35441918d43a106b508f6f530cfb9cbe371747107f621889f05105b5657cb810bff1d77e0d3e4fcca74d76e088bc232f6850","b":"0dfb04d6506f26fe1d47f10abf4c3d1e210435f2ed0f37f53d89baf380a61538b69b20600c024c45eefbe4286a675d0d166d8808775c208dcaadcefe7c071f4401252e09b8ef337d72d0ecaffed5e4ed7508796894f6581aafda94d16c06b75c00d5482e34b09ba797f00941842a4df1183b0377d0f831b4ee9f53c4f7e2792b90e7af7563d1d29056b2e7812358c27a0dc68c3c9b160ae90e3659f9e9e961a4ba6de58db5fd75fbaf81615e39dff7d458c7b8024e44651d7c9483eb8a554cdf","c":"19b6ed5d4688ffb111d855f3a030d2e2f524c561730eba8ad9a4c5ee088ad0da30b7f7cb676d17d549152a0a9cdeaf180fd39b660f31d974a3f45181cd349b0113483a0dbea9fce57c9b5ff61c6b7900d5e766aeac93a6c559535db20d55266d"} --claim {"root":"48746382033873594955800062559342038478258423493861021873226324780158120925345","nullifier":"34618566931366915844995975730434175822770375584694505736813606320017348063925","amount_commitment":"26633397638426564550045225308327309976151750270776469162535374066599114086526","tier":1,"intent_hash":"251043904400536246827560261518534557905749439290886363016088890843329556767","as_of":1796692760}
+
+  Code: CAATINGA_INVOKE_FAILED
+
+  Hint: ❌ error: transaction simulation failed: HostError: Error(Contract, #7)
+──────────────────────────────────────────────────
+
+  -> rejected (expected)
+
+== 4/6 Gate: corrupted proof
+ℹ Network: testnet (flag)
+
+──────────────────────────────────────────────────
+  ✖ Error
+──────────────────────────────────────────────────
+  Command failed: stellar contract invoke --id CBSCMYIUEU4L7SESPQKBCKXFWYAQUIQBUKESRXEYBP6OM2HTULHW3PXQ --source-account vasp-demo --network testnet -- clear_transfer --proof {"a":"19b6ed5d4688ffb111d855f3a030d2e2f524c561730eba8ad9a4c5ee088ad0da30b7f7cb676d17d549152a0a9cdeaf180fd39b660f31d974a3f45181cd349b0113483a0dbea9fce57c9b5ff61c6b7900d5e766aeac93a6c559535db20d55266d","b":"0dfb04d6506f26fe1d47f10abf4c3d1e210435f2ed0f37f53d89baf380a61538b69b20600c024c45eefbe4286a675d0d166d8808775c208dcaadcefe7c071f4401252e09b8ef337d72d0ecaffed5e4ed7508796894f6581aafda94d16c06b75c00d5482e34b09ba797f00941842a4df1183b0377d0f831b4ee9f53c4f7e2792b90e7af7563d1d29056b2e7812358c27a0dc68c3c9b160ae90e3659f9e9e961a4ba6de58db5fd75fbaf81615e39dff7d458c7b8024e44651d7c9483eb8a554cdf","c":"09add1c8b40816b50c17d080532ebfef5c7d55a3f549102cf62547800df39d1e81274b1a06223acb7abe725506bb35441918d43a106b508f6f530cfb9cbe371747107f621889f05105b5657cb810bff1d77e0d3e4fcca74d76e088bc232f6850"} --claim {"root":"48746382033873594955800062559342038478258423493861021873226324780158120925345","nullifier":"34618566931366915844995975730434175822770375584694505736813606320017348063925","amount_commitment":"26633397638426564550045225308327309976151750270776469162535374066599114086526","tier":1,"intent_hash":"251043904400536246827560261518534557905749439290886363016088890843329556766","as_of":1796692760}
+
+  Code: CAATINGA_INVOKE_FAILED
+
+  Hint: ❌ error: transaction simulation failed: HostError: Error(Contract, #7)
+──────────────────────────────────────────────────
+
+  -> rejected (expected)
+
+== 5/6 Gate: honest proof clears the intent
+ℹ Network: testnet (flag)
+✔ Invoke complete
+
+ℹ Contract: travel_gate
+ℹ Method: clear_transfer
+
+ℹ {"above_threshold":true,"amount_commitment":"26633397638426564550045225308327309976151750270776469162535374066599114086526","clearances":1,"last_cleared_at":1796692774}
+  -> accepted (expected)
+
+== 6/6 Gate: the same proof a second time (nullifier already used)
+ℹ Network: testnet (flag)
+
+──────────────────────────────────────────────────
+  ✖ Error
+──────────────────────────────────────────────────
+  Command failed: stellar contract invoke --id CBSCMYIUEU4L7SESPQKBCKXFWYAQUIQBUKESRXEYBP6OM2HTULHW3PXQ --source-account vasp-demo --network testnet -- clear_transfer --proof {"a":"09add1c8b40816b50c17d080532ebfef5c7d55a3f549102cf62547800df39d1e81274b1a06223acb7abe725506bb35441918d43a106b508f6f530cfb9cbe371747107f621889f05105b5657cb810bff1d77e0d3e4fcca74d76e088bc232f6850","b":"0dfb04d6506f26fe1d47f10abf4c3d1e210435f2ed0f37f53d89baf380a61538b69b20600c024c45eefbe4286a675d0d166d8808775c208dcaadcefe7c071f4401252e09b8ef337d72d0ecaffed5e4ed7508796894f6581aafda94d16c06b75c00d5482e34b09ba797f00941842a4df1183b0377d0f831b4ee9f53c4f7e2792b90e7af7563d1d29056b2e7812358c27a0dc68c3c9b160ae90e3659f9e9e961a4ba6de58db5fd75fbaf81615e39dff7d458c7b8024e44651d7c9483eb8a554cdf","c":"19b6ed5d4688ffb111d855f3a030d2e2f524c561730eba8ad9a4c5ee088ad0da30b7f7cb676d17d549152a0a9cdeaf180fd39b660f31d974a3f45181cd349b0113483a0dbea9fce57c9b5ff61c6b7900d5e766aeac93a6c559535db20d55266d"} --claim {"root":"48746382033873594955800062559342038478258423493861021873226324780158120925345","nullifier":"34618566931366915844995975730434175822770375584694505736813606320017348063925","amount_commitment":"26633397638426564550045225308327309976151750270776469162535374066599114086526","tier":1,"intent_hash":"251043904400536246827560261518534557905749439290886363016088890843329556766","as_of":1796692760}
+
+  Code: CAATINGA_INVOKE_FAILED
+
+  Hint: ❌ error: transaction simulation failed: HostError: Error(Contract, #3)
+──────────────────────────────────────────────────
+
+  -> rejected (expected)
+
+== What the chain now knows about the intent: no VASP, no amount
+ℹ Network: testnet (flag)
+✔ Read complete
+
+ℹ Contract: travel_gate
+ℹ Method: clearance
+
+ℹ {"above_threshold":true,"amount_commitment":"26633397638426564550045225308327309976151750270776469162535374066599114086526","clearances":1,"last_cleared_at":1796692774}
+
+== A VASP whose licence lapsed cannot even produce a proof
+  ✖ Error
+  -> no witness, no proof (expected)
+
+Demo complete: 2 accepted, 4 rejected on-chain, 1 refused off-chain.

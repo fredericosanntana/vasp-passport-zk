@@ -1,0 +1,6 @@
+ℹ Network: testnet (flag)
+✔ travel_gate.threshold
+✔ travel_gate.is_root_accepted
+✔ travel_gate.verifier
+✔ verifier.admin
+✔ Smoke passed (4 reads)

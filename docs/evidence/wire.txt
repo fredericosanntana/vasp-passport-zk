@@ -1,0 +1,39 @@
+# 1) ctg wire with the original config (single backslash on the read hook arg)
+$ npx ctg wire --network testnet --source vasp-demo
+ℹ Network: testnet (flag)
+
+──────────────────────────────────────────────────
+  ✖ Error
+──────────────────────────────────────────────────
+  Method arg "root" looks like a CLI identity alias but could not be resolved to an Address.
+
+  Code: CAATINGA_ADDRESS_ALIAS_UNRESOLVED
+
+  Hint: expected Address (G...), got identity alias "48746382033873594955800062559342038478258423493861021873226324780158120925345". If the value is a plain String arg, escape it with a leading backslash ("\48746382033873594955800062559342038478258423493861021873226324780158120925345") or pass --no-resolve-aliases. Otherwise use ${source.address} or pass the resolved G... address.
+──────────────────────────────────────────────────
+
+
+# 2) unescaped numeric string arg, no --no-resolve-aliases
+$ npx ctg read travel_gate.is_root_accepted --network testnet --source vasp-demo -- --root 48746382033873594955800062559342038478258423493861021873226324780158120925345
+ℹ Network: testnet (flag)
+
+──────────────────────────────────────────────────
+  ✖ Error
+──────────────────────────────────────────────────
+  Method arg "root" looks like a CLI identity alias but could not be resolved to an Address.
+
+  Code: CAATINGA_ADDRESS_ALIAS_UNRESOLVED
+
+  Hint: expected Address (G...), got identity alias "48746382033873594955800062559342038478258423493861021873226324780158120925345". If the value is a plain String arg, escape it with a leading backslash ("\48746382033873594955800062559342038478258423493861021873226324780158120925345") or pass --no-resolve-aliases. Otherwise use ${source.address} or pass the resolved G... address.
+──────────────────────────────────────────────────
+
+
+# 3) ctg wire after the fix (double backslash on the read hook arg)
+$ npx ctg wire --network testnet --source vasp-demo
+ℹ Network: testnet (flag)
+✔ Wire complete
+ℹ   travel_gate.add_root
+ℹ   travel_gate.threshold
+ℹ   travel_gate.is_root_accepted
+ℹ   travel_gate.verifier
+ℹ   verifier.admin

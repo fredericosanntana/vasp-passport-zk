@@ -1,0 +1,27 @@
+✔ Project: vasp-passport-zk
+
+ℹ Network: testnet (flag)
+ℹ CONTRACT     CONTRACT ID  WASM HASH  DEPLOYED  BINDINGS  DEPS
+ℹ ───────────  ───────────  ─────────  ────────  ────────  ────────
+ℹ verifier     CD5LP…RGZW   5694d454   ✓         unknown   —
+ℹ travel_gate  CBSCM…3PXQ   d24b64d9   ✓         unknown   verifier
+⚠ Bindings unknown for verifier (frontend bindings are not configured)
+⚠   Add a frontend section to caatinga.config.ts:
+⚠ 
+⚠     frontend: {
+⚠       bindingsOutput: "./src/contracts/generated"
+⚠     }
+⚠ 
+⚠   Bindings are written to that directory, one subdirectory per contract.
+⚠ Bindings unknown for travel_gate (frontend bindings are not configured)
+⚠   Add a frontend section to caatinga.config.ts:
+⚠ 
+⚠     frontend: {
+⚠       bindingsOutput: "./src/contracts/generated"
+⚠     }
+⚠ 
+⚠   Bindings are written to that directory, one subdirectory per contract.
+
+ℹ ZK circuits:
+ℹ   main: up to date
+ℹ     ceremony: dev single-party

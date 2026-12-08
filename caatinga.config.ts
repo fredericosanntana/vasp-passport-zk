@@ -70,7 +70,12 @@ export default defineConfig({
       contract: "travel_gate",
       method: "is_root_accepted",
       kind: "read",
-      args: { root: `\\${DEMO_REGISTRY_ROOT}` },
+      // Two backslashes, not one: Caatinga 3.14.1 strips the literal escape
+      // twice on read hooks (runPostDeployHooks unescapes, then readContract
+      // runs alias resolution again on the already-unescaped value), so a
+      // single escape fails with CAATINGA_ADDRESS_ALIAS_UNRESOLVED.
+      // Invoke hooks (add_root above) unescape only once.
+      args: { root: `\\\\${DEMO_REGISTRY_ROOT}` },
       expect: { matcher: "equals", value: "true" }
     },
     {

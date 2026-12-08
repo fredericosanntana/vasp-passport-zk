@@ -2,8 +2,56 @@
   "project": "vasp-passport-zk",
   "networks": {
     "testnet": {
-      "contracts": {},
-      "dependencyGraph": {}
+      "contracts": {
+        "verifier": {
+          "contractId": "CD5LPD3QPK7FYXTVJ5YWD6O4JVDT5EGI7KSPKKCWUPAM3FBLZREYRGZW",
+          "wasmHash": "5694d4547efb616fcfd7d9fc5759804c5245f547030e7da902111c7f676dd923",
+          "deployedAt": "2026-12-08T01:17:12.326Z",
+          "sourcePath": "./contracts/verifier",
+          "wasmPath": "./contracts/verifier/target/wasm32v1-none/release/verifier.wasm",
+          "dependencies": [],
+          "resolvedDeployArgs": {
+            "admin": "GCEB4FXAHHTRSXGXNNEWRVCKOAYNKUVBYMRARYEAA2KAUADV4SG3VZQ5"
+          },
+          "metadata": {
+            "gitCommit": "f6a40c382308118b3b264856eb559d102941909b",
+            "rustcVersion": "rustc 1.95.0 (59807616e 2026-04-14)",
+            "caatingaVersion": "3.14.1",
+            "network": "testnet",
+            "timestamp": "2026-12-08T01:17:12.323Z",
+            "checksum": "5694d4547efb616fcfd7d9fc5759804c5245f547030e7da902111c7f676dd923"
+          }
+        },
+        "travel_gate": {
+          "contractId": "CBSCMYIUEU4L7SESPQKBCKXFWYAQUIQBUKESRXEYBP6OM2HTULHW3PXQ",
+          "wasmHash": "d24b64d954f7855cdf6317ddad17f7375aa60d624e6c798bd5ba874f74e6b1ea",
+          "deployedAt": "2026-12-08T01:17:20.742Z",
+          "sourcePath": "./contracts/travel_gate",
+          "wasmPath": "./contracts/travel_gate/target/wasm32v1-none/release/travel_gate.wasm",
+          "dependencies": [
+            "verifier"
+          ],
+          "resolvedDeployArgs": {
+            "admin": "GCEB4FXAHHTRSXGXNNEWRVCKOAYNKUVBYMRARYEAA2KAUADV4SG3VZQ5",
+            "verifier": "CD5LPD3QPK7FYXTVJ5YWD6O4JVDT5EGI7KSPKKCWUPAM3FBLZREYRGZW",
+            "threshold": 100000
+          },
+          "metadata": {
+            "gitCommit": "f6a40c382308118b3b264856eb559d102941909b",
+            "rustcVersion": "rustc 1.95.0 (59807616e 2026-04-14)",
+            "caatingaVersion": "3.14.1",
+            "network": "testnet",
+            "timestamp": "2026-12-08T01:17:20.739Z",
+            "checksum": "d24b64d954f7855cdf6317ddad17f7375aa60d624e6c798bd5ba874f74e6b1ea"
+          }
+        }
+      },
+      "dependencyGraph": {
+        "verifier": [],
+        "travel_gate": [
+          "verifier"
+        ]
+      }
     }
   },
   "version": 2
