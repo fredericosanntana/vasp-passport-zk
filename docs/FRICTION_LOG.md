@@ -2,7 +2,8 @@
 
 Project: Private VASP Passport (ZK & Privacy track).
 Caatinga 3.14.1 (`@caatinga/cli`, `@caatinga/core`, `@caatinga/zk`), Stellar CLI
-28.0.0, Node 22, Linux x86-64. Starter: `ctg zk init --minimal`.
+28.0.0 for development and 26.0.0 on the machine that deployed to testnet,
+Node 22, Linux x86-64. Starter: `ctg zk init --minimal`.
 
 Each entry says how it was found: **observed** means it happened during the
 build; **read** means it comes from reading Caatinga's source after something
@@ -86,7 +87,9 @@ find this in the docs until I read `resolve-method-args.ts`.
 *Suggestion:* never treat an all-digit string as an alias; better, resolve
 aliases only for parameters whose spec type is `Address`.
 
-<!-- FRICTION-5-TESTNET -->
+*Confirmed on testnet.* `ctg read travel_gate.is_root_accepted -- --root <decimal>`
+fails with `CAATINGA_ADDRESS_ALIAS_UNRESOLVED` ("got identity alias
+"4874...5345""). Output in `docs/evidence/wire.txt`, case 2.
 
 ### 6. No scaffolded test for my own circuit (medium, observed)
 
@@ -143,4 +146,62 @@ After adding a second contract, `npm run build` and `npm run deploy` in the
 scaffolded `package.json` still built and deployed only `verifier`. Easy to
 fix, easy to miss.
 
-<!-- FRICTION-TESTNET -->
+## Found during the testnet run (8 December 2026)
+
+### 12. Read hooks strip the alias escape twice (high, confirmed on testnet)
+
+The same escaped value, `\\<decimal root>` in TypeScript source (one
+backslash at run time), worked in the `postDeploy` invoke hook and failed in
+the `postDeployRead` hook with `CAATINGA_ADDRESS_ALIAS_UNRESOLVED`.
+`runPostDeployHooks` removes the escape, then `readContract` runs alias
+resolution again on the already-unescaped value. The effect on the first
+deploy: both contracts deployed, then "Deploy succeeded, but post-deploy
+wiring failed" (`docs/evidence/deploy.txt`), and `ctg wire` failed the same
+way until the read hook's argument carried two backslashes
+(`docs/evidence/wire.txt`, cases 1 and 3).
+
+The error's hint says to escape with a leading backslash, which is what the
+config already did, so the hint sends you in a circle.
+
+*Suggestion:* unescape once, in one place; or skip alias resolution for
+hook arguments that were already resolved.
+
+### 13. `ctg invoke` and `ctg read` need `--` before method arguments (medium, confirmed on testnet)
+
+`ctg invoke travel_gate.clear_transfer --proof ... --claim ...` is rejected by
+the CLI's own option parser as unknown options. The method arguments have to
+follow a bare `--`. I had read the examples as allowing both forms.
+
+*Suggestion:* say it in the `--help` text of both commands, and make the
+unknown-option error suggest `--`.
+
+### 14. A CLI error looks the same as a contract rejection (medium, my mistake, worth a guard)
+
+This one is mine, but the tool made it easy. The demo script had a helper that
+treated any non-zero exit as "the gate rejected the proof". On the first
+testnet run, steps 2 to 4 "passed" because of item 13: the CLI refused the
+arguments and the contract was never called. Both cases exit with
+`CAATINGA_INVOKE_FAILED`-style output and status 1.
+
+The script now requires the exact contract error, `Error(Contract, #7)` or
+`#3`, in the output, and fails on anything else.
+
+*Suggestion:* distinct exit codes for "CLI or argument error", "simulation
+failed with a contract error" and "transaction failed", and a
+`--expect-error <code>` flag on `ctg invoke`, which would make negative smoke
+tests a one-liner.
+
+### 15. No fee or resource figures after a real call (low, observed)
+
+`ctg estimate verify` gives a fitted estimate before deploy. After
+`ctg deploy`, `ctg zk invoke` and `ctg invoke`, nothing reports what the real
+transactions cost, so the metrics file can only quote the estimate.
+
+*Suggestion:* print fee charged and CPU instructions used, or add
+`ctg estimate --from-tx <hash>`.
+
+### 16. One `ctg build` failed and then passed unchanged (low, observed once)
+
+On the deploy machine one `ctg build` failed and the same command passed on
+the next attempt with no change. I could not reproduce it and count it as
+environmental, but the error did not say which underlying step failed.

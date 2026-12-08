@@ -133,7 +133,7 @@ a new `vk.rs`), then `npm run fixtures`, `npx ctg build` and
 
 ## What the demo shows
 
-`scripts/demo.sh` runs seven checks, six of them on-chain:
+`scripts/demo.sh` runs seven checks, six of them against the deployed contracts:
 
 | # | Call | Expected |
 | - | ---- | -------- |
@@ -173,15 +173,51 @@ Contract ids are in [`caatinga.artifacts.json`](./caatinga.artifacts.json),
 written by `ctg deploy`. The full transcript of the testnet run is in
 [`docs/evidence/`](./docs/evidence/).
 
-<!-- TESTNET-IDS -->
+| Contract | Testnet id |
+| -------- | ---------- |
+| `verifier` | [`CD5LPD3QPK7FYXTVJ5YWD6O4JVDT5EGI7KSPKKCWUPAM3FBLZREYRGZW`](https://stellar.expert/explorer/testnet/contract/CD5LPD3QPK7FYXTVJ5YWD6O4JVDT5EGI7KSPKKCWUPAM3FBLZREYRGZW) |
+| `travel_gate` | [`CBSCMYIUEU4L7SESPQKBCKXFWYAQUIQBUKESRXEYBP6OM2HTULHW3PXQ`](https://stellar.expert/explorer/testnet/contract/CBSCMYIUEU4L7SESPQKBCKXFWYAQUIQBUKESRXEYBP6OM2HTULHW3PXQ) |
+
+Deployed on 8 December 2026 at 01:17 UTC with `ctg deploy --network testnet`,
+in graph order, with the gate's constructor receiving the verifier's id from
+`${contracts.verifier.contractId}`. `ctg wire` then published the demo registry
+root and `ctg smoke` passed its 4 reads.
+
+What `scripts/demo.sh` did against these two contracts
+([transcript](./docs/evidence/testnet-demo.txt)):
+
+| Step | Call | Result on testnet |
+| ---- | ---- | ----------------- |
+| 1 | `ctg zk invoke main` on the verifier | proof verified |
+| 2 | gate, same proof, tier flipped to "below" | `Error(Contract, #7)` InvalidProof |
+| 3 | gate, same proof, another intent | `Error(Contract, #7)` InvalidProof |
+| 4 | gate, corrupted proof point | `Error(Contract, #7)` InvalidProof |
+| 5 | gate, honest proof | cleared, `clearances: 1`, `above_threshold: true` |
+| 6 | gate, same proof again | `Error(Contract, #3)` NullifierUsed |
+| 7 | `clearance` read | commitment, tier and timestamp only |
+| 8 | lapsed-licence VASP tries to prove | no witness, so no proof |
+
+Two things to read correctly here. The four rejections come from the deployed
+gate's own code, but during transaction simulation: the Stellar CLI simulates
+before sending, the contract returns its error there, and no failing
+transaction is submitted. So the ledger holds one `clear_transfer`
+transaction, the accepted one. And the committed transcript was recorded with
+an earlier version of the script that printed "rejected (expected)" for any
+failing command; the script now requires the specific contract error number
+(see friction item 14). The contract errors in the transcript are the ones the
+current script checks for.
+
+Other evidence in `docs/evidence/`: `doctor-first-run.txt`,
+`doctor-testnet-before-deploy.txt`, `deploy.txt`, `wire.txt`, `smoke.txt`,
+`status.txt`, `doctor-final-run.txt`.
 
 ## Cost
 
 `ctg estimate verify main` for 7 public signals: about 65.4M CPU instructions,
 16.4% of the 400M per-transaction limit, and 294 KB of memory. Verification
 cost depends on the number of public signals, not on circuit size, which is why
-the circuit exposes 7 values and hashes everything else. Measured fees from the
-testnet run are in `docs/USAGE_METRICS.md`.
+the circuit exposes 7 values and hashes everything else. Per-transaction fees
+were not measured; `docs/USAGE_METRICS.md` says why.
 
 ## Limits, stated plainly
 

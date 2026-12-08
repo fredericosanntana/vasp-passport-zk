@@ -6,7 +6,7 @@
 #
 # SOURCE is a funded Stellar CLI identity:
 #   stellar keys generate alice --network testnet --fund
-set -uo pipefail
+set -uo pipefail  # pipefail: must_reject reads the command status through tee
 cd "$(dirname "$0")/.."
 SOURCE="${SOURCE:-alice}"
 NETWORK="${NETWORK:-testnet}"
@@ -14,7 +14,19 @@ NONCE="${NONCE:-demo-$(date +%s)}"
 
 step() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 must_pass() { if "$@"; then echo "  -> accepted (expected)"; else echo "  -> UNEXPECTED REJECTION"; exit 1; fi; }
-must_fail() { if "$@"; then echo "  -> UNEXPECTED ACCEPTANCE"; exit 1; else echo "  -> rejected (expected)"; fi; }
+# A rejection only counts when the gate itself refused with the expected
+# contract error. A CLI or network failure is not a rejected proof.
+must_reject() { # <contract error number> <name> <command...>
+  local code="$1" name="$2" log; shift 2
+  log="$(mktemp)"
+  if "$@" 2>&1 | tee "$log"; then
+    echo "  -> UNEXPECTED ACCEPTANCE"; rm -f "$log"; exit 1
+  elif grep -q "Error(Contract, #${code})" "$log"; then
+    echo "  -> rejected by the gate with ${name} (#${code}), as expected"; rm -f "$log"
+  else
+    echo "  -> FAILED, but not with contract error #${code}: this is not a rejected proof"; rm -f "$log"; exit 1
+  fi
+}
 
 if [[ "${DEPLOY:-0}" == "1" ]]; then
   step "Build both contracts"
@@ -43,19 +55,19 @@ step "1/6 Verifier alone: valid proof accepted on-chain (ctg zk invoke)"
 must_pass npx ctg zk invoke main --embed-vk --network "$NETWORK" --source "$SOURCE"
 
 step "2/6 Gate: wrong tier claimed for the same proof"
-must_fail node scripts/clear.mjs --source "$SOURCE" --network "$NETWORK" --tamper tier
+must_reject 7 InvalidProof node scripts/clear.mjs --source "$SOURCE" --network "$NETWORK" --tamper tier
 
 step "3/6 Gate: proof reused for a different transfer intent"
-must_fail node scripts/clear.mjs --source "$SOURCE" --network "$NETWORK" --tamper intent
+must_reject 7 InvalidProof node scripts/clear.mjs --source "$SOURCE" --network "$NETWORK" --tamper intent
 
 step "4/6 Gate: corrupted proof"
-must_fail node scripts/clear.mjs --source "$SOURCE" --network "$NETWORK" --tamper proof
+must_reject 7 InvalidProof node scripts/clear.mjs --source "$SOURCE" --network "$NETWORK" --tamper proof
 
 step "5/6 Gate: honest proof clears the intent"
 must_pass node scripts/clear.mjs --source "$SOURCE" --network "$NETWORK"
 
 step "6/6 Gate: the same proof a second time (nullifier already used)"
-must_fail node scripts/clear.mjs --source "$SOURCE" --network "$NETWORK"
+must_reject 3 NullifierUsed node scripts/clear.mjs --source "$SOURCE" --network "$NETWORK"
 
 step "What the chain now knows about the intent: no VASP, no amount"
 INTENT="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("demo/call.json","utf8")).intent_hash)')"
@@ -73,4 +85,4 @@ fi
 cp /tmp/vasp-passport-input.json circuits/input.json
 npx ctg zk prove main >/dev/null && node scripts/export-fixture.mjs >/dev/null
 
-printf '\n\033[1mDemo complete: 2 accepted, 4 rejected on-chain, 1 refused off-chain.\033[0m\n'
+printf '\n\033[1mDemo complete: 2 accepted, 4 rejected by the deployed gate, 1 refused off-chain.\033[0m\n'
